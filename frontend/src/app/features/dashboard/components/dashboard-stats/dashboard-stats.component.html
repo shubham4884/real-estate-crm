@@ -1,0 +1,45 @@
+@if (stats; as summary) {
+<div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon leads">
+          <mat-icon>group</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Total Leads</span>
+          <h3 class="stat-value">{{ summary.totalLeads }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon revenue">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Total Revenue</span>
+          <h3 class="stat-value">{{ summary.totalRevenue | currencyFormat }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon conversion">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Conversion Rate</span>
+          <h3 class="stat-value">{{ summary.conversionRate }}%</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon properties">
+          <mat-icon>apartment</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">Available Units</span>
+          <h3 class="stat-value">{{ summary.availableUnits }}</h3>
+        </div>
+      </div>
+    </div>
+} @else {
+  <app-empty-state title="Dashboard metrics unavailable" message="Dashboard metrics will appear when a data source is connected." />
+}

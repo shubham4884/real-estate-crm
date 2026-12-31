@@ -1,0 +1,23 @@
+.dashboard-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+
+      .dashboard-content {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+
+        .stats-section {
+          width: 100%;
+        }
+
+        .charts-section {
+          width: 100%;
+        }
+
+        .activity-section {
+          width: 100%;
+        }
+      }
+    }

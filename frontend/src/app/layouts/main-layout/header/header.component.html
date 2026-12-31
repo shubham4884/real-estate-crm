@@ -1,0 +1,82 @@
+<mat-toolbar class="header-toolbar" color="primary">
+      <button mat-icon-button (click)="toggleSidebar.emit(!sidebarCollapsed)" aria-label="Toggle sidebar">
+        <mat-icon>{{ sidebarCollapsed ? 'menu_open' : 'menu' }}</mat-icon>
+      </button>
+
+      <span class="logo" routerLink="/dashboard">
+        <mat-icon>business</mat-icon>
+        <span *ngIf="!sidebarCollapsed">Real Estate CRM</span>
+      </span>
+
+      <span class="spacer"></span>
+
+      <div class="header-actions">
+        <button mat-icon-button [matMenuTriggerFor]="notificationsMenu" aria-label="Notifications">
+          <mat-icon>notifications_outline</mat-icon>
+          <span class="notification-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+        </button>
+
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="User menu">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+      </div>
+    </mat-toolbar>
+
+    <mat-menu #notificationsMenu="matMenu" class="notifications-menu">
+      <ng-template matMenuContent>
+        <div class="menu-header">
+          <h3>Notifications</h3>
+          <button mat-button (click)="markAllAsRead()">Mark all as read</button>
+        </div>
+        <mat-divider></mat-divider>
+        <div class="notifications-list">
+          <div class="notification-item" *ngFor="let notification of recentNotifications">
+            <div class="notification-icon" [ngClass]="notification.type">
+              <mat-icon>{{ getNotificationIcon(notification.type) }}</mat-icon>
+            </div>
+            <div class="notification-content">
+              <p class="notification-title">{{ notification.title }}</p>
+              <p class="notification-message">{{ notification.message }}</p>
+              <span class="notification-time">{{ notification.time | date: 'medium' }}</span>
+            </div>
+          </div>
+          <div class="notification-empty" *ngIf="recentNotifications.length === 0">
+            No notifications
+          </div>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item routerLink="/notifications">
+          <mat-icon>list</mat-icon>
+          <span>View all notifications</span>
+        </button>
+      </ng-template>
+    </mat-menu>
+
+    <mat-menu #userMenu="matMenu" class="user-menu">
+      <ng-template matMenuContent>
+        <div class="user-menu-header" *ngIf="user$ | async as user">
+          <div class="user-avatar">
+            <mat-icon>account_circle</mat-icon>
+          </div>
+          <div class="user-info">
+            <p class="user-name">{{ user?.firstName }} {{ user?.lastName }}</p>
+            <p class="user-email">{{ user?.email }}</p>
+            <span class="user-role">{{ user?.role?.displayName || user?.role }}</span>
+          </div>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item routerLink="/profile">
+          <mat-icon>person</mat-icon>
+          <span>My Profile</span>
+        </button>
+        <button mat-menu-item routerLink="/settings">
+          <mat-icon>settings</mat-icon>
+          <span>Settings</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout.emit()" class="logout-item">
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </ng-template>
+    </mat-menu>

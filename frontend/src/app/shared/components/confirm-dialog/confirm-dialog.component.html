@@ -1,0 +1,19 @@
+<div class="confirm-dialog" [ngClass]="data.type">
+      <div class="dialog-header">
+        <mat-icon class="dialog-icon" [ngClass]="data.type">
+          {{ getIcon() }}
+        </mat-icon>
+        <h2 mat-dialog-title>{{ data.title }}</h2>
+      </div>
+      <mat-dialog-content>
+        <p>{{ data.message }}</p>
+      </mat-dialog-content>
+      <mat-dialog-actions align="end">
+        <button mat-button (click)="onCancel()" [mat-dialog-close]="false">
+          {{ data.cancelText || 'Cancel' }}
+        </button>
+        <button mat-raised-button (click)="onConfirm()" [mat-dialog-close]="true" [color]="getButtonColor()">
+          {{ data.confirmText || 'Confirm' }}
+        </button>
+      </mat-dialog-actions>
+    </div>

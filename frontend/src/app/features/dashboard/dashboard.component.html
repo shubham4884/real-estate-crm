@@ -1,0 +1,32 @@
+<div class="dashboard-container">
+      <app-page-header
+        title="Dashboard"
+        subtitle="Welcome back, {{ currentUser?.firstName }}! Here is an overview of your real estate business."
+        [showBreadcrumb]="false">
+        <div header-action>
+          <button mat-raised-button color="primary" routerLink="/leads/new">
+            <mat-icon>person_add</mat-icon>
+            New Lead
+          </button>
+        </div>
+      </app-page-header>
+
+      <div class="dashboard-content">
+        <!-- Stats Overview Tiles -->
+        <section class="stats-section">
+          <app-dashboard-stats [stats]="stats()"></app-dashboard-stats>
+        </section>
+
+        <!-- Charts and Metrics Section -->
+        <section class="charts-section">
+          <div class="chart-container main-chart">
+            <app-dashboard-charts></app-dashboard-charts>
+          </div>
+        </section>
+
+        <!-- Recent Activity & Tasks Section -->
+        <section class="activity-section">
+          <app-dashboard-activity></app-dashboard-activity>
+        </section>
+      </div>
+    </div>

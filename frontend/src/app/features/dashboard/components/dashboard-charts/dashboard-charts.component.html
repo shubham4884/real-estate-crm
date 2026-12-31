@@ -1,0 +1,42 @@
+@if (leadSources.length || inventory.length) {
+<div class="charts-grid">
+      <mat-card class="chart-card" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Lead Acquisition Overview</mat-card-title>
+          <mat-card-subtitle>Monthly lead distribution by source</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-placeholder">
+            <div class="bar-chart">
+              <div class="bar-col" *ngFor="let item of leadSources">
+                <div class="bar" [style.height.%]="item.percentage"></div>
+                <span class="bar-label">{{ item.label }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="chart-card" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Property Availability Status</mat-card-title>
+          <mat-card-subtitle>Current inventory breakdown</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="inventory-breakdown">
+            <div class="inventory-item" *ngFor="let inv of inventory">
+              <div class="inv-info">
+                <span class="inv-label">{{ inv.label }}</span>
+                <span class="inv-count">{{ inv.count }} units</span>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" [style.width.%]="inv.percentage" [ngClass]="inv.color"></div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+} @else {
+  <app-empty-state title="No dashboard data" message="Charts will appear when dashboard data is available." />
+}

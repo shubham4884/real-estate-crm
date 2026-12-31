@@ -1,0 +1,96 @@
+<div class="search-filter" [class.expanded]="expanded">
+      <div class="filter-row">
+        @if (config.showSearch !== false) {
+          <div class="search-field">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>{{ config.searchPlaceholder || 'Search...' }}</mat-label>
+              <input matInput
+                     [formControl]="searchControl"
+                     (keyup.enter)="onSearch()"
+                     placeholder="{{ config.searchPlaceholder || 'Search...' }}">
+              <mat-icon matPrefix>search</mat-icon>
+              <button *ngIf="searchControl.value" mat-icon-button matSuffix (click)="clearSearch()" aria-label="Clear search">
+                <mat-icon>close</mat-icon>
+              </button>
+            </mat-form-field>
+          </div>
+        }
+
+        <div class="filter-fields">
+          @for (field of config.fields; track field.key) {
+            <div class="filter-field" [class.multiple]="field.multiple">
+              @switch (field.type) {
+                @case ('select') {
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ field.label }}</mat-label>
+                    <mat-select [formControl]="getControl(field.key)" [multiple]="field.multiple || false">
+                      @for (option of field.options || []; track option.value) {
+                        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                }
+                @case ('date') {
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ field.label }}</mat-label>
+                    <input matInput [matDatepicker]="picker" [formControl]="getControl(field.key)">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                  </mat-form-field>
+                }
+                @case ('daterange') {
+                  <div class="date-range">
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>From</mat-label>
+                      <input matInput [matDatepicker]="startPicker" [formControl]="getControl(field.key + '_start')">
+                      <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                      <mat-datepicker #startPicker></mat-datepicker>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>To</mat-label>
+                      <input matInput [matDatepicker]="endPicker" [formControl]="getControl(field.key + '_end')">
+                      <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                      <mat-datepicker #endPicker></mat-datepicker>
+                    </mat-form-field>
+                  </div>
+                }
+                @default {
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ field.label }}</mat-label>
+                    <input matInput [type]="field.type === 'number' ? 'number' : 'text'" [formControl]="getControl(field.key)" [placeholder]="field.placeholder || ''">
+                  </mat-form-field>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <div class="filter-actions">
+          <button mat-button (click)="toggleExpanded()" [matTooltip]="expanded ? 'Show less filters' : 'Show more filters'">
+            <mat-icon>{{ expanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+            <span>{{ expanded ? 'Less Filters' : 'More Filters' }}</span>
+          </button>
+          <button mat-raised-button color="primary" (click)="onApply()">
+            <mat-icon>filter_list</mat-icon>
+            Apply
+          </button>
+          <button mat-button (click)="onClear()" *ngIf="hasActiveFilters()">
+            <mat-icon>clear</mat-icon>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      @if (expanded && hasActiveFilters()) {
+        <div class="active-filters">
+          <mat-chip-set>
+            @for (chip of getActiveFilterChips(); track chip.key) {
+              <mat-chip (removed)="removeFilter(chip.key)">
+                {{ chip.label }}
+                <mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip>
+            }
+          </mat-chip-set>
+        </div>
+      }
+    </div>

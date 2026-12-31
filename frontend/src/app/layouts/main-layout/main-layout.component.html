@@ -1,0 +1,27 @@
+<mat-sidenav-container class="sidenav-container" [class.full-screen]="isAuthRoute">
+      <mat-sidenav #sidenav mode="side" opened="true" class="sidenav" [class.collapsed]="sidebarCollapsed">
+        <app-sidebar
+          [collapsed]="sidebarCollapsed"
+          (toggleSidebar)="onToggleSidebar($event)">
+        </app-sidebar>
+      </mat-sidenav>
+
+      <mat-sidenav-content class="sidenav-content">
+        <app-header
+          [sidebarCollapsed]="sidebarCollapsed"
+          (toggleSidebar)="onToggleSidebar($event)"
+          (logout)="onLogout()">
+        </app-header>
+
+        <main class="main-content" [class.sidebar-collapsed]="sidebarCollapsed">
+          <div class="content-wrapper">
+            @if (loadingService.loading$ | async) {
+              <app-loading-spinner [overlay]="true" message="Loading..."></app-loading-spinner>
+            }
+            <router-outlet></router-outlet>
+          </div>
+        </main>
+
+        <app-footer></app-footer>
+      </mat-sidenav-content>
+    </mat-sidenav-container>

@@ -1,0 +1,68 @@
+<div class="sidebar" [class.collapsed]="collapsed">
+      <div class="sidebar-header">
+        <div class="brand" *ngIf="!collapsed">
+          <mat-icon>business</mat-icon>
+          <span>Real Estate CRM</span>
+        </div>
+        <div class="brand-collapsed" *ngIf="collapsed">
+          <mat-icon>business</mat-icon>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <nav class="sidebar-nav">
+        <ul class="nav-list">
+          @for (item of navigationItems; track item.label) {
+            @if (hasAccess(item)) {
+              @if (item.children && item.children.length > 0) {
+                <li class="nav-item has-children" [class.expanded]="item.expanded" [class.collapsed]="collapsed">
+                  <button class="nav-link parent" (click)="toggleExpand(item)" [attr.aria-expanded]="item.expanded">
+                    <mat-icon>{{ item.icon }}</mat-icon>
+                    <span *ngIf="!collapsed">{{ item.label }}</span>
+                    <mat-icon class="expand-icon" *ngIf="!collapsed">{{ item.expanded ? 'expand_less' : 'chevron_right' }}</mat-icon>
+                  </button>
+                  <ul class="nav-children" *ngIf="item.expanded && !collapsed">
+                    @for (child of item.children; track child.label) {
+                      @if (hasAccess(child)) {
+                        <li class="nav-child-item">
+                          <a mat-list-item [routerLink]="child.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="onNavClick()">
+                            <mat-icon matListItemIcon *ngIf="child.icon">{{ child.icon }}</mat-icon>
+                            <span matListItemTitle>{{ child.label }}</span>
+                          </a>
+                        </li>
+                      }
+                    }
+                  </ul>
+                </li>
+              } @else {
+                <li class="nav-item" [class.collapsed]="collapsed">
+                  <a mat-list-item [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="onNavClick()">
+                    <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+                    <span matListItemTitle *ngIf="!collapsed">{{ item.label }}</span>
+                  </a>
+                </li>
+              }
+            }
+          }
+        </ul>
+      </nav>
+
+      <mat-divider *ngIf="!collapsed"></mat-divider>
+
+      <div class="sidebar-footer" *ngIf="!collapsed">
+        <div class="user-info">
+          <div class="user-avatar">
+            <mat-icon>account_circle</mat-icon>
+          </div>
+          <div class="user-details">
+            <p class="user-name" *ngIf="user$ | async as user">
+              {{ user?.firstName }} {{ user?.lastName }}
+            </p>
+            <p class="user-role" *ngIf="user$ | async as user">
+              {{ user?.role?.replace('_', ' ') }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>

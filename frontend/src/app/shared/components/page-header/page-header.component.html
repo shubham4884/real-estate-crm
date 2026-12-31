@@ -1,0 +1,29 @@
+<div class="page-header">
+      <div class="header-content">
+        <div class="title-section">
+          <h1 *ngIf="title" class="page-title">{{ title }}</h1>
+          <p *ngIf="subtitle" class="page-subtitle">{{ subtitle }}</p>
+        </div>
+        <div class="actions-section" *ngIf="actions.length > 0 || showBreadcrumb">
+          <nav *ngIf="showBreadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+            <a routerLink="/" class="breadcrumb-item">Home</a>
+            <mat-icon class="breadcrumb-separator">chevron_right</mat-icon>
+            <span class="breadcrumb-item current">{{ title }}</span>
+          </nav>
+          <div class="header-actions">
+            <ng-content select="[header-action]"></ng-content>
+            <button *ngFor="let action of actions"
+                    mat-raised-button
+                    [color]="action.color || 'primary'"
+                    [disabled]="action.disabled"
+                    (click)="action.onClick?.($event)"
+                    [routerLink]="action.routerLink"
+                    [matTooltip]="action.tooltip">
+              <mat-icon *ngIf="action.icon">{{ action.icon }}</mat-icon>
+              <span *ngIf="action.label">{{ action.label }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+    </div>

@@ -1,0 +1,20 @@
+<mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Recent Activity</mat-card-title>
+        <mat-card-subtitle>Latest CRM events and updates</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (recentActivities.length) {
+        <mat-selection-list class="activity-list">
+          <mat-list-option class="activity-item" *ngFor="let activity of recentActivities">
+            <mat-icon matListAvatar aria-hidden="true">{{ activity.icon }}</mat-icon>
+            <span matListTitle>{{ activity.title }}</span>
+            <span matListLine>{{ activity.description }}</span>
+            <span matListLine class="activity-meta">{{ activity.timestamp }}</span>
+          </mat-list-option>
+        </mat-selection-list>
+        } @else {
+          <p class="empty-state">No recent activity is available.</p>
+        }
+      </mat-card-content>
+    </mat-card>

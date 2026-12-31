@@ -1,0 +1,12 @@
+<div class="empty-state" [class.centered]="centered">
+      <mat-icon class="empty-icon" *ngIf="icon">{{ icon }}</mat-icon>
+      <h3 class="empty-title" *ngIf="title">{{ title }}</h3>
+      <p class="empty-message" *ngIf="message">{{ message }}</p>
+      <div class="empty-actions" *ngIf="actionLabel && actionRoute">
+        <button mat-raised-button color="primary" [routerLink]="actionRoute">
+          <mat-icon *ngIf="actionIcon">{{ actionIcon }}</mat-icon>
+          {{ actionLabel }}
+        </button>
+      </div>
+      <ng-content></ng-content>
+    </div>

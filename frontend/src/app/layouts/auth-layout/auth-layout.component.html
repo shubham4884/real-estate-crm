@@ -1,0 +1,26 @@
+<div class="auth-layout">
+      <header class="auth-header">
+        <mat-toolbar color="primary" class="header-toolbar">
+          <span class="logo">
+            <mat-icon>business</mat-icon>
+            <span>Real Estate CRM</span>
+          </span>
+          <span class="spacer"></span>
+          <span class="tagline">Professional Property Management</span>
+        </mat-toolbar>
+      </header>
+
+      <main class="auth-main">
+        <div class="auth-container">
+          <mat-card class="auth-card" appearance="outlined">
+            <mat-card-content>
+              <router-outlet></router-outlet>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </main>
+
+      <footer class="auth-footer">
+        <p>&copy; {{ currentYear }} Real Estate CRM. All rights reserved.</p>
+      </footer>
+    </div>

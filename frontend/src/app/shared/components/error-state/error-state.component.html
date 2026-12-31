@@ -1,0 +1,19 @@
+<div class="error-state" [class.centered]="centered">
+      <mat-icon class="error-icon">{{ icon }}</mat-icon>
+      <h3 class="error-title" *ngIf="title">{{ title }}</h3>
+      <p class="error-message" *ngIf="message">{{ message }}</p>
+      <div class="error-details" *ngIf="details">
+        <pre>{{ details }}</pre>
+      </div>
+      <div class="error-actions">
+        <button mat-raised-button color="primary" (click)="onRetry.emit()" *ngIf="showRetry">
+          <mat-icon>refresh</mat-icon>
+          {{ retryLabel || 'Retry' }}
+        </button>
+        <button mat-button (click)="onGoBack.emit()" *ngIf="showGoBack">
+          <mat-icon>arrow_back</mat-icon>
+          {{ goBackLabel || 'Go Back' }}
+        </button>
+        <ng-content></ng-content>
+      </div>
+    </div>
