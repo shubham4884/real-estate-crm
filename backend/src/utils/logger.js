@@ -10,7 +10,7 @@ const logFormat = winston.format.combine(
 );
 
 const logger = winston.createLogger({
-  level: config.env === 'production' ? 'info' : 'debug',
+  level: config.logging.level,
   format: logFormat,
   transports: [
     new winston.transports.Console({

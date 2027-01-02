@@ -1,6 +1,7 @@
 import { User, AuthResponse } from '../../core/models/user.model';
 
 export interface AuthState {
+  initialized: boolean;
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -10,6 +11,7 @@ export interface AuthState {
 }
 
 export const initialAuthState: AuthState = {
+  initialized: false,
   user: null,
   isAuthenticated: false,
   isLoading: false,

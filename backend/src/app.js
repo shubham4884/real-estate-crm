@@ -35,10 +35,25 @@ const app = express();
 app.use(requestId);
 
 // 2. Security headers
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-  contentSecurityPolicy: false,
-}));
+app.use(helmet());
+app.set('query parser', 'simple');
+if (config.isProd) {
+  app.set('trust proxy', 'loopback');
+  app.use((req, res, next) => req.secure ? next() : ApiResponse.forbidden(res, 'HTTPS required'));
+}
+app.use((req, res, next) => {
+  if (req.headers.origin && ![config.cors.origin].flat().includes(req.headers.origin)) {
+    return ApiResponse.forbidden(res);
+  }
+  for (const [key, value] of Object.entries(req.query)) {
+    if (!['page','limit','role','search','isActive','department','source','status','type'].includes(key) ||
+        typeof value !== 'string' || value.length > 100 ||
+        (key === 'page' && !/^[1-9]\d{0,5}$/.test(value)) ||
+        (key === 'limit' && !/^([1-9]\d?|100)$/.test(value)) ||
+        (key === 'isActive' && !['true','false',''].includes(value))) return ApiResponse.badRequest(res);
+  }
+  next();
+});
 
 // 3. CORS configuration
 const corsOptions = {
@@ -55,15 +70,15 @@ app.use(cors(corsOptions));
 app.use(cookieParser());
 
 // 5. Body parsing middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
 // 6. Rate limiting (global)
 app.use(globalLimiter);
 
 // 7. HTTP request logging (skip health checks to reduce noise)
-app.use(morgan('combined', {
-  skip: (req) => req.path.startsWith('/health'),
+app.use(morgan(':method :status :response-time ms', {
+  skip: (req) => config.isTest || req.path.startsWith('/health'),
   stream: {
     write: (message) => logger.info(message.trim()),
   },
@@ -89,9 +104,7 @@ if (config.swagger.enabled) {
 app.use(config.apiPrefix, require('./routes/v1.routes'));
 
 // 11. 404 handler for unmatched API routes
-app.use(config.apiPrefix, (req, res) => {
-  return ApiResponse.notFound(res, `Route ${req.method} ${req.originalUrl} not found`);
-});
+app.use((req, res) => ApiResponse.notFound(res));
 
 // 12. Global error handler (must be last)
 app.use(errorHandler);

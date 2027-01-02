@@ -44,10 +44,7 @@
           }
         </mat-form-field>
 
-        <div class="form-options">
-          <mat-checkbox formControlName="rememberMe">Remember me</mat-checkbox>
-          <a routerLink="/auth/forgot-password" class="forgot-link">Forgot password?</a>
-        </div>
+        <p>For account access or password help, contact your administrator.</p>
 
         @if (authError$ | async; as error) {
           <div class="error-message" role="alert">{{ error }}</div>
@@ -66,12 +63,4 @@
         </button>
       </form>
 
-      <div class="login-footer">
-        <p>Demo credentials:</p>
-        <div class="demo-credentials">
-          <div class="credential">
-            <strong>Admin:</strong> admin&#64;realestate.com / ChangeMe123!
-          </div>
-        </div>
-      </div>
-    </div>
+</div>

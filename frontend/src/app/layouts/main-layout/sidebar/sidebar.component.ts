@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, inject, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
@@ -42,66 +42,18 @@ export class SidebarComponent implements OnInit {
       roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER, USER_ROLES.SALES_EXECUTIVE]
     },
     {
-      label: 'Leads',
-      icon: 'person_add',
-      route: '/leads',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER, USER_ROLES.SALES_EXECUTIVE]
-    },
-    {
-      label: 'Customers',
-      icon: 'people',
-      route: '/customers',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER, USER_ROLES.SALES_EXECUTIVE]
-    },
-    {
-      label: 'Properties',
-      icon: 'apartment',
-      route: '/properties',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER, USER_ROLES.SALES_EXECUTIVE]
-    },
-    {
-      label: 'Follow-ups',
-      icon: 'event_note',
-      route: '/follow-ups',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER, USER_ROLES.SALES_EXECUTIVE]
-    },
-    {
-      label: 'Site Visits',
-      icon: 'location_on',
-      route: '/site-visits',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER, USER_ROLES.SALES_EXECUTIVE]
-    },
-    {
-      label: 'Bookings',
-      icon: 'receipt_long',
-      route: '/bookings',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER, USER_ROLES.SALES_EXECUTIVE]
-    },
-    {
       label: 'Administration',
       icon: 'admin_panel_settings',
       children: [
-        { label: 'Users', icon: 'manage_accounts', route: '/admin/users', roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN] },
-        { label: 'Roles & Permissions', icon: 'security', route: '/admin/roles', roles: [USER_ROLES.SUPER_ADMIN] },
+        { label: 'Users', icon: 'manage_accounts', route: '/admin/users', roles: [USER_ROLES.SUPER_ADMIN] },
         { label: 'Employees', icon: 'groups', route: '/admin/employees', roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN] },
-        { label: 'Teams', icon: 'people_outline', route: '/admin/teams', roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN] },
         { label: 'Master Data', icon: 'database', route: '/admin/masters', roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN] }
       ],
       roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN]
-    },
-    {
-      label: 'Reports',
-      icon: 'analytics',
-      route: '/reports',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.SALES_MANAGER]
-    },
-    {
-      label: 'Audit Logs',
-      icon: 'history',
-      route: '/audit-logs',
-      roles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN]
     }
   ];
+
+  private readonly user = inject(Store).selectSignal(selectUser);
 
   constructor(private store: Store) {}
 
@@ -111,7 +63,10 @@ export class SidebarComponent implements OnInit {
   }
 
   hasAccess(item: NavItem): boolean {
-    if (!item.roles || item.roles.length === 0) return true;
+    const user = this.user();
+    if (item.roles?.length && (!user || !item.roles.includes(user.role))) return false;
+    if (item.children) return item.children.some(child => this.hasAccess(child));
+    if (item.route?.startsWith('/admin/')) return !!user?.permissions.includes(item.route.slice(7) + ':view');
     return true;
   }
 

@@ -46,7 +46,7 @@ export interface TableConfig {
 templateUrl: './data-table.component.html',
 styleUrls: ['./data-table.component.scss'],})
 export class DataTableComponent<T = any> implements OnChanges {
-  @Input() config!: TableConfig;
+  @Input() config: TableConfig = { columns: [] };
   @Input() data: T[] = [];
   @Input() totalCount = 0;
   @Input() currentPage = 1;

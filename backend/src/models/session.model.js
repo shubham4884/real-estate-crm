@@ -7,14 +7,17 @@ const sessionSchema = new mongoose.Schema({
     required: true,
     index: true,
   },
+  roleId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  version: { type: Number, required: true },
   tokenHash: {
+    unique: true,
     type: String,
     required: true,
   },
   expiresAt: {
     type: Date,
     required: true,
-    index: true,
+    expires: 0,
   },
   revoked: {
     type: Boolean,
@@ -28,10 +31,6 @@ const sessionSchema = new mongoose.Schema({
   ipAddress: {
     type: String,
     trim: true,
-  },
-  replacedBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Session',
   },
 }, {
   timestamps: true,

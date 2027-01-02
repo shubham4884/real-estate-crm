@@ -46,10 +46,7 @@ export interface ApiResponse<T> {
 
 export interface JwtPayload {
   userId: string;
-  email: string;
-  role: string;
-  permissions: string[];
-  teamId?: string;
+  sid: string;
   iat?: number;
   exp?: number;
 }

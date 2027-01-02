@@ -1,3 +1,5 @@
+import { SimpleChange } from '@angular/core';
+import { SharedModule } from '../../../shared/shared.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
@@ -18,7 +20,7 @@ describe('DataTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        DataTableComponent,
+        SharedModule,
         CommonModule,
         MatTableModule,
         MatPaginatorModule,
@@ -54,7 +56,7 @@ describe('DataTableComponent', () => {
       ]
     };
     component.data = [{ name: 'John', email: 'john@test.com' }];
-    component.ngOnChanges({});
+    component.ngOnChanges({ data: new SimpleChange([], component.data, false) });
     expect(component.displayedColumns).toEqual(['name', 'email']);
     expect(component.dataSource.data).toEqual([{ name: 'John', email: 'john@test.com' }]);
   });
@@ -76,6 +78,7 @@ describe('DataTableComponent', () => {
 
   it('should toggle master selection', () => {
     component.data = [{ id: 1 }, { id: 2 }];
+    component.ngOnChanges({ data: new SimpleChange([], component.data, false) });
     component.masterToggle();
     expect(component.selection.selected.length).toBe(2);
     component.masterToggle();

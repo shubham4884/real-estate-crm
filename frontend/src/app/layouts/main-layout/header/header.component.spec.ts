@@ -1,3 +1,4 @@
+import { LayoutsModule } from '../../../layouts/layouts.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { StoreModule, Store } from '@ngrx/store';
@@ -21,7 +22,7 @@ describe('HeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        HeaderComponent,
+        LayoutsModule,
         CommonModule,
         MatToolbarModule,
         MatButtonModule,
@@ -35,7 +36,7 @@ describe('HeaderComponent', () => {
     }).compileComponents();
 
     store = TestBed.inject(Store);
-    spyOn(store, 'select').and.returnValue(of(null));
+    spyOn(store, 'select').and.returnValue(of(undefined));
 
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;

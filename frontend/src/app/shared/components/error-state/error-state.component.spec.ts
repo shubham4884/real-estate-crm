@@ -1,3 +1,4 @@
+import { SharedModule } from '../../../shared/shared.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,7 +13,7 @@ describe('ErrorStateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        ErrorStateComponent,
+        SharedModule,
         CommonModule,
         MatIconModule,
         MatButtonModule,

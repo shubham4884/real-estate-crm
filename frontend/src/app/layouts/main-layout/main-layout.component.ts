@@ -1,3 +1,5 @@
+import { Store } from '@ngrx/store';
+import { logoutRequest } from '../../store/auth/auth.actions';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -23,7 +25,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
-    public authService: AuthService,
+    private store: Store,
     public loadingService: LoadingService
   ) {}
 
@@ -47,10 +49,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   onLogout(): void {
-    this.authService.logout().subscribe({
-      next: () => {
-        this.router.navigate(['/auth/login']);
-      }
-    });
+    this.store.dispatch(logoutRequest());
   }
 }

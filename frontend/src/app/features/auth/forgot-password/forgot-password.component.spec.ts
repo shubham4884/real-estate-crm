@@ -26,8 +26,8 @@ describe('ForgotPasswordComponent', () => {
     toastService = jasmine.createSpyObj('ToastService', ['success', 'error']);
 
     await TestBed.configureTestingModule({
+      declarations: [ForgotPasswordComponent],
       imports: [
-        ForgotPasswordComponent,
         ReactiveFormsModule,
         MatCardModule,
         MatFormFieldModule,
@@ -72,7 +72,7 @@ describe('ForgotPasswordComponent', () => {
   });
 
   it('should call authService.forgotPassword and show toast on submit', () => {
-    authService.forgotPassword.and.returnValue({ subscribe: (cb: any) => cb.next(null) });
+    authService.forgotPassword.and.returnValue(of(undefined));
     component.forgotForm.setValue({ email: 'test@example.com' });
     component.onSubmit();
     expect(authService.forgotPassword).toHaveBeenCalledWith('test@example.com');

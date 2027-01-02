@@ -1,19 +1,41 @@
 const mongoose = require('mongoose');
-const config = require('./src/config');
-const { Permission } = require('./src/models/permission.model');
-const { Role } = require('./src/models/role.model');
-const { User } = require('./src/models/user.model');
-const { hashPassword } = require('./src/utils/password');
-const logger = require('./src/utils/logger');
+const config = require('../src/config');
+const { Permission } = require('../src/models/permission.model');
+const { Role } = require('../src/models/role.model');
+const { User } = require('../src/models/user.model');
+const { hashPassword } = require('../src/utils/password');
+const logger = require('../src/utils/logger');
 
 const seed = async () => {
   try {
-    await mongoose.connect(config.mongodb.uri, {
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
-    });
-
-    logger.info('MongoDB connected for seeding');
+    const uri = config.mongodb.uri;
+    if (process.env.NODE_ENV !== 'development' || process.env.SEED_DEV_ACCOUNTS !== 'true' ||
+        !/^mongodb:\/\/(127\.0\.0\.1|localhost):27017\/crm_demo(_[a-f0-9]{32})?$/.test(uri)) {
+      throw new Error('Local demo opt-in required');
+    }
+    const accounts = [
+      ['super_admin', 'SUPER_ADMIN', 'Super', 'Admin'],
+      ['admin', 'ADMIN', 'Admin', 'User'],
+      ['sales_manager', 'MANAGER', 'Sales', 'Manager'],
+      ['sales_executive', 'EXECUTIVE', 'Sales', 'Executive'],
+    ].map(([role, key, firstName, lastName]) => ({
+      role, firstName, lastName,
+      email: process.env['SEED_' + key + '_EMAIL']?.trim().toLowerCase(),
+      password: process.env['SEED_' + key + '_PASSWORD']
+    }));
+    if (new Set(accounts.map(a => a.email)).size !== 4 ||
+        accounts.some(a => !a.email || !require('validator').isEmail(a.email) ||
+          !a.password || a.password.trim().length < 12 || Buffer.byteLength(a.password) > 72)) {
+      throw new Error('Invalid credentials');
+    }
+    await mongoose.connect(uri, { directConnection: true, serverSelectionTimeoutMS: 5000 });
+    for (const account of accounts) {
+      const user = await User.findOne({ email: account.email }).populate('role').select('+passwordHash');
+      if (user && (!user.isActive || user.role?.name !== account.role ||
+          !await require('../src/utils/password').comparePassword(account.password, user.passwordHash))) {
+        throw new Error('Account conflict');
+      }
+    }
 
     // Define default permissions
     const defaultPermissions = [
@@ -66,12 +88,15 @@ const seed = async () => {
       { module: 'audit_logs', action: 'view', description: 'View audit logs' },
     ];
 
-    // Create permissions
-    const createdPermissions = await Permission.insertMany(defaultPermissions, { ordered: false });
-    logger.info(`Created ${createdPermissions.length} permissions`);
+    // Ensure permissions exist (idempotent upserts)
+    for (const p of defaultPermissions) {
+      await Permission.findOneAndUpdate({ module: p.module, action: p.action }, p, { upsert: true, new: true });
+    }
+    const allPermissions = await Permission.find({});
+    logger.info(`Ensured ${allPermissions.length} permissions`);
 
     const permissionMap = {};
-    createdPermissions.forEach(p => {
+    allPermissions.forEach(p => {
       permissionMap[`${p.module}:${p.action}`] = p._id;
     });
 
@@ -81,7 +106,7 @@ const seed = async () => {
         name: 'super_admin',
         displayName: 'Super Admin',
         description: 'Complete system access',
-        permissions: createdPermissions.map(p => p._id),
+        permissions: allPermissions.map(p => p._id),
         isSystemRole: true,
         isActive: true,
       },
@@ -89,7 +114,7 @@ const seed = async () => {
         name: 'admin',
         displayName: 'Admin',
         description: 'Manage business modules, employees, properties, and configurations',
-        permissions: createdPermissions.map(p => p._id),
+        permissions: allPermissions.filter(p => !['users', 'roles'].includes(p.module)).map(p => p._id),
         isSystemRole: true,
         isActive: true,
       },
@@ -98,9 +123,6 @@ const seed = async () => {
         displayName: 'Sales Manager',
         description: 'Manage sales teams, assign leads, monitor performance, approve bookings',
         permissions: [
-          permissionMap['users:view'],
-          permissionMap['roles:view'],
-          permissionMap['masters:view'],
           permissionMap['leads:view'],
           permissionMap['leads:create'],
           permissionMap['leads:edit'],
@@ -119,9 +141,6 @@ const seed = async () => {
           permissionMap['bookings:create'],
           permissionMap['bookings:edit'],
           permissionMap['bookings:approve'],
-          permissionMap['employees:view'],
-          permissionMap['employees:create'],
-          permissionMap['employees:edit'],
           permissionMap['reports:view'],
           permissionMap['reports:export'],
           permissionMap['notifications:view'],
@@ -162,38 +181,25 @@ const seed = async () => {
     for (const roleData of defaultRoles) {
       await Role.findOneAndUpdate(
         { name: roleData.name },
-        roleData,
+        { $setOnInsert: roleData },
         { upsert: true, new: true }
       );
     }
     logger.info(`Created ${defaultRoles.length} roles`);
 
-    // Create Super Admin user if not exists
-    const superAdminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@realestate.com';
-    const existingAdmin = await User.findOne({ email: superAdminEmail });
-    if (!existingAdmin) {
-      const superAdminRole = await Role.findOne({ name: 'super_admin' });
-      const passwordHash = await hashPassword(process.env.SEED_ADMIN_PASSWORD || 'ChangeMe123!');
-
-      await User.create({
-        email: superAdminEmail,
-        passwordHash,
-        firstName: 'Super',
-        lastName: 'Admin',
-        role: superAdminRole._id,
-        isActive: true,
-      });
-      logger.info(`Created Super Admin user: ${superAdminEmail}`);
-    } else {
-      logger.info(`Super Admin user already exists: ${superAdminEmail}`);
+    for (const { role, password, ...fields } of accounts) {
+      const target = await Role.findOne({ name: role, isActive: true });
+      if (!target) throw new Error('Inactive role');
+      if (!await User.exists({ email: fields.email })) {
+        await User.create({ ...fields, role: target._id, passwordHash: await hashPassword(password) });
+      }
     }
-
-    logger.info('Seed completed successfully');
-    await mongoose.connection.close();
-    process.exit(0);
-  } catch (error) {
-    logger.error(`Seed failed: ${error.message}`);
-    process.exit(1);
+    logger.info('Demo accounts verified');
+  } catch {
+    logger.error('Demo seed refused or failed. Check local opt-in, credentials and existing account roles.');
+    process.exitCode = 1;
+  } finally {
+    await mongoose.disconnect();
   }
 };
 

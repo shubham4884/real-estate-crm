@@ -1,3 +1,4 @@
+import { LayoutsModule } from '../../../layouts/layouts.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { StoreModule, Store } from '@ngrx/store';
@@ -22,7 +23,7 @@ describe('SidebarComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        SidebarComponent,
+        LayoutsModule,
         CommonModule,
         MatSidenavModule,
         MatListModule,
@@ -37,7 +38,7 @@ describe('SidebarComponent', () => {
     }).compileComponents();
 
     store = TestBed.inject(Store);
-    spyOn(store, 'select').and.returnValue(of(null));
+    spyOn(store, 'select').and.returnValue(of(undefined));
 
     fixture = TestBed.createComponent(SidebarComponent);
     component = fixture.componentInstance;

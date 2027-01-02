@@ -6,75 +6,42 @@ import { User, AuthResponse } from '../models/user.model';
   providedIn: 'root'
 })
 export class StorageService {
-  private isBrowser = typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+  private token: string | null = null;
+  private user: User | null = null;
 
-  setAccessToken(token: string): void {
-    if (this.isBrowser) {
-      localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, token);
-    }
+  constructor() {
+    try {
+      for (const key of [STORAGE_KEYS.ACCESS_TOKEN, STORAGE_KEYS.REFRESH_TOKEN, STORAGE_KEYS.USER, STORAGE_KEYS.PERMISSIONS]) {
+        localStorage.removeItem(key);
+      }
+    } catch { /* Storage may be disabled. Authentication is memory-only. */ }
   }
 
-  getAccessToken(): string | null {
-    if (this.isBrowser) {
-      return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
-    }
-    return null;
+  // A failed network logout cannot delete an HttpOnly cookie. Suppress automatic
+  // restoration until the next explicit login in this browser.
+  setLogoutPending(pending: boolean) {
+    try {
+      if (pending) localStorage.setItem('crm_logout_pending', '1');
+      else localStorage.removeItem('crm_logout_pending');
+    } catch { /* In-memory state still clears when storage is unavailable. */ }
   }
 
-  setRefreshToken(token: string): void {
-    if (this.isBrowser) {
-      localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, token);
-    }
+  logoutPending(): boolean {
+    try { return localStorage.getItem('crm_logout_pending') === '1'; }
+    catch { return false; }
   }
 
-  getRefreshToken(): string | null {
-    if (this.isBrowser) {
-      return localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
-    }
-    return null;
+  getAccessToken() { return this.token; }
+  getUser() { return this.user; }
+  setUser(user: User) { this.user = user; }
+  getPermissions() { return this.user?.permissions ?? []; }
+  setAuthResponse(response: AuthResponse) {
+    this.token = response.accessToken;
+    this.user = response.user;
   }
-
-  setUser(user: User): void {
-    if (this.isBrowser) {
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
-    }
-  }
-
-  getUser(): User | null {
-    if (this.isBrowser) {
-      const userData = localStorage.getItem(STORAGE_KEYS.USER);
-      return userData ? JSON.parse(userData) : null;
-    }
-    return null;
-  }
-
-  setPermissions(permissions: string[]): void {
-    if (this.isBrowser) {
-      localStorage.setItem(STORAGE_KEYS.PERMISSIONS, JSON.stringify(permissions));
-    }
-  }
-
-  getPermissions(): string[] {
-    if (this.isBrowser) {
-      const perms = localStorage.getItem(STORAGE_KEYS.PERMISSIONS);
-      return perms ? JSON.parse(perms) : [];
-    }
-    return [];
-  }
-
-  setAuthResponse(authResponse: AuthResponse): void {
-    this.setAccessToken(authResponse.accessToken);
-    this.setUser(authResponse.user);
-    this.setPermissions(authResponse.user.permissions || []);
-  }
-
-  clearAuth(): void {
-    if (this.isBrowser) {
-      localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-      localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
-      localStorage.removeItem(STORAGE_KEYS.USER);
-      localStorage.removeItem(STORAGE_KEYS.PERMISSIONS);
-    }
+  clearAuth() {
+    this.token = null;
+    this.user = null;
   }
 
   isAuthenticated(): boolean {

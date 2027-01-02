@@ -1,19 +1,18 @@
-import { Directive, Input, TemplateRef, ViewContainerRef, OnInit, OnDestroy } from '@angular/core';
+import { Directive, Input, TemplateRef, ViewContainerRef, OnChanges, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { selectIsAuthenticated, selectHasPermission } from '../../store/auth/auth.selectors';
+import { selectAuthState } from '../../store/auth/auth.selectors';
 
 @Directive({
   selector: '[appPermission]',
   standalone: false
 })
-export class PermissionDirective implements OnInit, OnDestroy {
+export class PermissionDirective implements OnChanges, OnDestroy {
   @Input('appPermission') permission!: { module: string; action: string } | string;
   @Input('appPermissionElse') elseTemplate!: TemplateRef<any>;
 
   private subscription?: Subscription;
-  private hasPermission = false;
 
   constructor(
     private templateRef: TemplateRef<any>,
@@ -21,44 +20,18 @@ export class PermissionDirective implements OnInit, OnDestroy {
     private store: Store
   ) {}
 
-  ngOnInit(): void {
-    this.subscription = this.store.select(selectIsAuthenticated).subscribe(isAuthenticated => {
-      if (isAuthenticated) {
-        this.updateView();
-      } else {
-        this.viewContainer.clear();
-        if (this.elseTemplate) {
-          this.viewContainer.createEmbeddedView(this.elseTemplate);
-        }
-      }
+  ngOnChanges(): void {
+    this.subscription?.unsubscribe();
+    const key = typeof this.permission === 'string' ? this.permission :
+      this.permission?.module + ':' + this.permission?.action;
+    this.subscription = this.store.select(selectAuthState).subscribe(auth => {
+      this.viewContainer.clear();
+      const template = auth.isAuthenticated && auth.permissions.includes(key) ? this.templateRef : this.elseTemplate;
+      if (template) this.viewContainer.createEmbeddedView(template);
     });
   }
 
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
-  }
-
-  private updateView(): void {
-    const hasPermission = this.checkPermission();
-
-    if (hasPermission && !this.hasPermission) {
-      this.viewContainer.clear();
-      this.viewContainer.createEmbeddedView(this.templateRef);
-      this.hasPermission = true;
-    } else if (!hasPermission && this.hasPermission) {
-      this.viewContainer.clear();
-      if (this.elseTemplate) {
-        this.viewContainer.createEmbeddedView(this.elseTemplate);
-      }
-      this.hasPermission = false;
-    }
-  }
-
-  private checkPermission(): boolean {
-    if (typeof this.permission === 'string') {
-      const [module, action] = this.permission.split(':');
-      return Boolean(module && action);
-    }
-    return Boolean(this.permission?.module && this.permission?.action);
   }
 }

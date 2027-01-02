@@ -50,9 +50,8 @@ export class ForgotPasswordComponent {
       },
       error: (error) => {
         this.isLoading = false;
-        // Don't reveal if email exists or not for security
-        this.emailSent = true;
-        this.toastService.success('If an account exists, a reset link has been sent.');
+        this.emailSent = false;
+        this.toastService.error('Contact your administrator for access.');
       }
     });
   }

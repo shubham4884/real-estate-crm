@@ -24,8 +24,8 @@ describe('LoginComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      declarations: [LoginComponent],
       imports: [
-        LoginComponent,
         ReactiveFormsModule,
         MatCardModule,
         MatFormFieldModule,
@@ -42,7 +42,7 @@ describe('LoginComponent', () => {
 
     store = TestBed.inject(Store);
     spyOn(store, 'dispatch');
-    spyOn(store, 'select').and.returnValue(of(null));
+    spyOn(store, 'select').and.returnValue(of(undefined));
 
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
@@ -57,7 +57,7 @@ describe('LoginComponent', () => {
     expect(component.loginForm).toBeDefined();
     expect(component.loginForm.get('email')).toBeTruthy();
     expect(component.loginForm.get('password')).toBeTruthy();
-    expect(component.loginForm.get('rememberMe')).toBeTruthy();
+    expect(component.loginForm.get('rememberMe')).toBeNull();
   });
 
   it('should mark form as invalid when email is empty', () => {
@@ -80,15 +80,15 @@ describe('LoginComponent', () => {
   });
 
   it('should dispatch loginRequest action on valid submit', () => {
-    component.loginForm.setValue({ email: 'test@example.com', password: 'password123', rememberMe: false });
+    component.loginForm.setValue({ email: 'test@example.com', password: 'password123' });
     component.onSubmit();
     expect(store.dispatch).toHaveBeenCalledWith(loginRequest({ email: 'test@example.com', password: 'password123' }));
   });
 
   it('should not dispatch on submit when form is invalid', () => {
-    component.loginForm.setValue({ email: '', password: 'pass', rememberMe: false });
+    component.loginForm.setValue({ email: '', password: 'pass' });
     component.onSubmit();
-    expect(store.dispatch).not.toHaveBeenCalledWith(jasmine.any(Function) as any);
+    expect(store.dispatch).not.toHaveBeenCalled();
   });
 
   it('should toggle hidePassword', () => {

@@ -1,3 +1,4 @@
+import { SharedModule } from '../../../shared/shared.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -15,7 +16,7 @@ describe('ConfirmDialogComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        ConfirmDialogComponent,
+        SharedModule,
         CommonModule,
         MatDialogModule,
         MatButtonModule,

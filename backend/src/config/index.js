@@ -15,7 +15,7 @@ const parseCorsOrigin = (origin) => {
 
 const config = {
   env: process.env.NODE_ENV || 'development',
-  port: parseInt(process.env.PORT, 10) || 3000,
+  port: Number(process.env.PORT ?? 3000),
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   isProd,
   isTest,
@@ -26,9 +26,9 @@ const config = {
     uriTest: process.env.MONGODB_URI_TEST || 'mongodb://localhost:27017/real-estate-crm-test',
   },
   jwt: {
-    secret: process.env.JWT_SECRET || (isProd ? undefined : 'dev-secret-jwt-key-for-development-only'),
+    secret: process.env.JWT_SECRET || (isProd ? undefined : require('crypto').randomBytes(32).toString('hex')),
     expiresIn: process.env.JWT_EXPIRES_IN || '15m',
-    refreshSecret: process.env.JWT_REFRESH_SECRET || (isProd ? undefined : 'dev-secret-refresh-key-for-development-only'),
+    refreshSecret: process.env.JWT_REFRESH_SECRET || (isProd ? undefined : require('crypto').randomBytes(32).toString('hex')),
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
   cors: {
@@ -41,7 +41,7 @@ const config = {
     authMax: 50,
   },
   swagger: {
-    enabled: process.env.SWAGGER_ENABLED !== 'false',
+    enabled: !isProd && process.env.SWAGGER_ENABLED !== 'false',
   },
   logging: {
     level: process.env.LOG_LEVEL || (isProd ? 'info' : 'debug'),

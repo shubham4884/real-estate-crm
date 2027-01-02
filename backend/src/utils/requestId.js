@@ -5,7 +5,7 @@ const { randomUUID } = require('crypto');
  * Helps trace logs and correlate responses with logs.
  */
 const requestId = (req, res, next) => {
-  req.id = req.headers['x-request-id'] || randomUUID();
+  req.id = randomUUID();
   res.setHeader('X-Request-Id', req.id);
   next();
 };

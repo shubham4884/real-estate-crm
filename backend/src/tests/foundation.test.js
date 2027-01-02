@@ -1,19 +1,32 @@
 const request = require('supertest');
-const mongoose = require('mongoose');
 const app = require('../app');
 const config = require('../config');
 
 describe('Backend Foundation Integration Tests', () => {
-  beforeAll(async () => {
-    if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(config.mongodb.uriTest || config.mongodb.uri);
-    }
+  it('rejects invalid security configuration', () => {
+    const validate = require('../config/validation');
+    const old = { ...config };
+    try {
+      Object.assign(config, { isProd: true, apiPrefix: '/api/*', port: NaN,
+        jwt: { secret: 'short', refreshSecret: 'short', expiresIn: '5', refreshExpiresIn: '0s' },
+        cors: { origin: '*' } });
+      expect(validate).toThrow(/JWT keys/);
+      expect(validate).toThrow(/token lifetime/);
+      expect(validate).toThrow(/CORS/);
+      expect(validate).toThrow(/API_PREFIX/);
+      expect(validate).toThrow(/PORT/);
+    } finally { Object.assign(config, old); }
+    expect(validate).not.toThrow();
   });
 
-  afterAll(async () => {
-    if (mongoose.connection.readyState !== 0) {
-      await mongoose.connection.close();
-    }
+  it('sets CSP, redacts malformed JSON and rejects duplicate query values', async () => {
+    const health = await request(app).get('/health/ready').expect(200);
+    expect(health.headers['content-security-policy']).toBeTruthy();
+    expect(health.body.data.database).toEqual({ status: 'connected' });
+    await request(app).get('/api/v1/users?page=1&page=2').expect(400);
+    const bad = await request(app).post('/api/v1/auth/login').type('json').send('{"password":"marker"').expect(400);
+    expect(bad.text).not.toContain('marker');
+    await request(app).post('/api/v1/auth/refresh').set('Origin', 'https://untrusted.example').expect(403);
   });
 
   describe('GET /health', () => {

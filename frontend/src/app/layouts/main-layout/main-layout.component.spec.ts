@@ -1,3 +1,6 @@
+import { LayoutsModule } from '../../layouts/layouts.module';
+import { StoreModule } from '@ngrx/store';
+import { authReducer } from '../../store/auth/auth.reducer';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -24,16 +27,13 @@ describe('MainLayoutComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        MainLayoutComponent,
+        LayoutsModule, StoreModule.forRoot({ auth: authReducer }),
         CommonModule,
         MatSidenavModule,
         MatToolbarModule,
         RouterTestingModule,
         NoopAnimationsModule,
-        HeaderComponent,
-        SidebarComponent,
-        FooterComponent,
-        LoadingSpinnerComponent
+
       ],
       providers: [
         { provide: AuthService, useValue: authService },

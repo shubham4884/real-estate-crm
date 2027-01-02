@@ -1,3 +1,4 @@
+import { LayoutsModule } from '../../../layouts/layouts.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
@@ -19,7 +20,7 @@ describe('FooterComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        FooterComponent,
+        LayoutsModule,
         CommonModule,
         MatDividerModule,
         NoopAnimationsModule

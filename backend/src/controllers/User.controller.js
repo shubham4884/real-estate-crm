@@ -3,8 +3,10 @@ const { Role } = require('../models/role.model');
 const { Session } = require('../models/session.model');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
-const bcrypt = require('bcryptjs');
-const saltRounds = 12;
+const { hashPassword } = require('../utils/password');
+const resolveRole = role => Role.findOne({
+  isActive: true, ...(/^[a-f0-9]{24}$/i.test(role) ? { _id: role } : { name: role.toLowerCase() })
+});
 
 /**
  * GET /api/v1/users
@@ -23,14 +25,15 @@ const getUsers = asyncHandler(async (req, res) => {
     }
     filter.role = role._id;
   }
-  if (req.query.isActive !== undefined) {
+  if (req.query.isActive) {
     filter.isActive = req.query.isActive === 'true';
   }
   if (req.query.search) {
-    filter.email = { $regex: req.query.search, $options: 'i' };
+    filter.email = { $regex: req.query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   }
 
   const users = await User.find(filter)
+    .populate('role', 'name displayName')
     .skip(skip)
     .limit(limit)
     .sort({ createdAt: -1 })
@@ -66,9 +69,7 @@ const getUserById = asyncHandler(async (req, res) => {
 const createUser = asyncHandler(async (req, res) => {
   const { email, password, firstName, lastName, phone, role, teamId } = req.body;
 
-  const roleRecord = role
-    ? (await Role.findById(role).catch(() => null)) || await Role.findOne({ name: String(role).toLowerCase() })
-    : null;
+  const roleRecord = await resolveRole(role);
   if (!roleRecord) {
     return ApiResponse.badRequest(res, 'A valid role is required');
   }
@@ -76,10 +77,10 @@ const createUser = asyncHandler(async (req, res) => {
   // Check if user already exists
   const existingUser = await User.findOne({ email: email.toLowerCase() });
   if (existingUser) {
-    return ApiResponse.conflict(res, `User with email '${email}' already exists`);
+    return ApiResponse.conflict(res, 'Email already registered');
   }
 
-  const passwordHash = await bcrypt.hash(password, saltRounds);
+  const passwordHash = await hashPassword(password);
 
   const user = await User.create({
     email: email.toLowerCase(),
@@ -110,16 +111,27 @@ const createUser = asyncHandler(async (req, res) => {
 const updateUser = asyncHandler(async (req, res) => {
   const { email, firstName, lastName, phone, role, isActive } = req.body;
 
+  const target = await User.findById(req.params.id).populate('role');
+  if (!target) return ApiResponse.notFound(res);
+  const assigned = role ? await resolveRole(role) : target.role;
+  if (!assigned) return ApiResponse.badRequest(res, 'Invalid role');
+  const roleChanged = !assigned._id.equals(target.role?._id);
+  // Keep active Super Admins protected even under concurrent demotions.
+  if (target.role?.name === 'super_admin' && (roleChanged || isActive === false)) {
+    return ApiResponse.forbidden(res);
+  }
+  const invalidate = roleChanged || isActive === false;
   const updateData = {
+    ...(invalidate && { $inc: { refreshTokenVersion: 1 } }),
     ...(email && { email: email.toLowerCase() }),
     ...(firstName && { firstName }),
     ...(lastName && { lastName }),
     ...(phone !== undefined && { phone }),
-    ...(role && { role }),
+    ...(role && { role: assigned.id }),
     ...(isActive !== undefined && { isActive }),
   };
 
-  const user = await User.findByIdAndUpdate(req.params.id, updateData, {
+  const user = await User.findOneAndUpdate({ _id: target.id, role: target.role?._id }, updateData, {
     new: true,
     runValidators: true,
   }).select('-passwordHash');
@@ -128,6 +140,7 @@ const updateUser = asyncHandler(async (req, res) => {
     return ApiResponse.notFound(res, 'User not found');
   }
 
+  if (invalidate) await Session.updateMany({ userId: user.id }, { revoked: true });
   return ApiResponse.success(res, user, 'User updated successfully');
 });
 
@@ -147,17 +160,10 @@ const activateUser = asyncHandler(async (req, res) => {
  * PATCH /api/v1/users/:id/deactivate
  * Deactivate a user and revoke all sessions
  */
-const deactivateUser = asyncHandler(async (req, res) => {
-  const user = await User.findByIdAndUpdate(req.params.id, { isActive: false }, { new: true }).select('-passwordHash');
-  if (!user) {
-    return ApiResponse.notFound(res, 'User not found');
-  }
-
-  // Revoke all sessions for this user
-  await Session.updateMany({ userId: req.params.id }, { revoked: true });
-
-  return ApiResponse.success(res, user, 'User deactivated successfully');
-});
+const deactivateUser = (req, res, next) => {
+  req.body = { isActive: false };
+  return updateUser(req, res, next);
+};
 
 module.exports = {
   getUsers,

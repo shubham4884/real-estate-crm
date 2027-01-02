@@ -1,3 +1,4 @@
+import { SharedModule } from '../../../shared/shared.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -20,7 +21,7 @@ describe('SearchFilterComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        SearchFilterComponent,
+        SharedModule,
         ReactiveFormsModule,
         MatFormFieldModule,
         MatInputModule,

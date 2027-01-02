@@ -20,10 +20,10 @@ const connectDB = async () => {
     });
 
     isConnected = true;
-    logger.info(`MongoDB Connected: ${connection.connection.host}`);
+    logger.info('MongoDB connected');
 
     mongoose.connection.on('error', (err) => {
-      logger.error(`MongoDB connection error: ${err.message}`);
+      logger.error('MongoDB connection error');
       isConnected = false;
     });
 
@@ -39,7 +39,7 @@ const connectDB = async () => {
 
     return connection;
   } catch (error) {
-    logger.error(`Error connecting to MongoDB: ${error.message}`);
+    logger.error('Error connecting to MongoDB');
     throw error;
   }
 };

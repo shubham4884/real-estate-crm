@@ -2,34 +2,22 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/auth');
-const validate = require('../middleware/validate');
-const rateLimit = require('express-rate-limit');
-const { loginValidation, forgotPasswordValidation, resetPasswordValidation, changePasswordValidation } = require('../validators/auth.validator');
+const { authLimiter } = require('../middleware/rateLimit');
+const { loginValidation, changePasswordValidation, profileValidation } = require('../validators/auth.validator');
 
-/**
- * Auth-specific rate limiter: stricter than global limit
- */
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 50,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: 'Too many authentication attempts, please try again later.',
-  },
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
 });
 
-// Public routes
-router.post('/login', authLimiter, loginValidation, validate, authController.login);
-router.post('/refresh', authController.refreshToken);
+router.post('/login', authLimiter, loginValidation, authController.login);
+router.post('/refresh', authLimiter, authController.refreshToken);
 router.post('/logout', authController.logout);
-router.post('/forgot-password', authLimiter, forgotPasswordValidation, validate, authController.forgotPassword);
-router.post('/reset-password', authLimiter, resetPasswordValidation, validate, authController.resetPassword);
+// Password recovery is disabled until a secure recovery flow is approved.
 
 // Protected routes
-router.post('/change-password', authenticate, changePasswordValidation, validate, authController.changePassword);
+router.post('/change-password', authenticate, changePasswordValidation, authController.changePassword);
 router.get('/me', authenticate, authController.getProfile);
-router.put('/profile', authenticate, authController.updateProfile);
+router.put('/profile', authenticate, profileValidation, authController.updateProfile);
 
 module.exports = router;

@@ -54,7 +54,9 @@ describe('DashboardComponent', () => {
   });
 
   it('should expose currentUser getter from authService', () => {
-    authService.getCurrentUser.and.returnValue({ name: 'Test User' });
-    expect(component.currentUser).toEqual({ name: 'Test User' });
+    const user = { id: '1', firstName: 'Test', lastName: 'User', email: 'test@example.com',
+      role: 'admin', isActive: true, permissions: [], createdAt: new Date(), updatedAt: new Date() };
+    authService.getCurrentUser.and.returnValue(user);
+    expect(component.currentUser).toEqual(user);
   });
 });

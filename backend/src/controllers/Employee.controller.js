@@ -4,6 +4,12 @@ const { Session } = require('../models/session.model');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
+// Employee changes must not become an indirect way to revoke a higher role's sessions.
+async function mayManage(req, userId) {
+  const account = await User.findById(userId).populate('role');
+  return account?.role && (req.user.role === 'super_admin' || account.role.name !== 'super_admin');
+}
+
 /**
  * GET /api/v1/employees
  * Get all employees with optional filtering
@@ -14,7 +20,7 @@ const getEmployees = asyncHandler(async (req, res) => {
   const skip = (page - 1) * limit;
 
   const filter = {};
-  if (req.query.isActive !== undefined) {
+  if (req.query.isActive) {
     filter.isActive = req.query.isActive === 'true';
   }
   if (req.query.department) {
@@ -60,7 +66,7 @@ const createEmployee = asyncHandler(async (req, res) => {
   // Check if employee already exists
   const existingEmployee = await Employee.findOne({ employeeId });
   if (existingEmployee) {
-    return ApiResponse.conflict(res, `Employee with employeeId '${employeeId}' already exists`);
+    return ApiResponse.conflict(res, 'Employee already exists');
   }
 
   // Check if user exists
@@ -69,6 +75,7 @@ const createEmployee = asyncHandler(async (req, res) => {
     return ApiResponse.notFound(res, 'User not found');
   }
 
+  if (!await mayManage(req, userId)) return ApiResponse.forbidden(res);
   const employee = await Employee.create({
     userId,
     employeeId,
@@ -103,8 +110,12 @@ const createEmployee = asyncHandler(async (req, res) => {
  * Update an employee
  */
 const updateEmployee = asyncHandler(async (req, res) => {
+  const target = await Employee.findById(req.params.id);
+  if (!target) return ApiResponse.notFound(res);
+  if (!await mayManage(req, target.userId)) return ApiResponse.forbidden(res);
   const { userId, employeeId, firstName, lastName, email, phone, department, position, managerId, team, isActive, hireDate, salary } = req.body;
 
+  if (userId && !target.userId.equals(userId)) return ApiResponse.badRequest(res, 'Account link cannot be changed');
   const updateData = {
     ...(userId && { userId }),
     ...(employeeId && { employeeId }),
@@ -130,6 +141,7 @@ const updateEmployee = asyncHandler(async (req, res) => {
     return ApiResponse.notFound(res, 'Employee not found');
   }
 
+  if (isActive === false && employee.userId) await Session.updateMany({ userId: employee.userId._id }, { revoked: true });
   return ApiResponse.success(res, employee, 'Employee updated successfully');
 });
 
@@ -138,6 +150,9 @@ const updateEmployee = asyncHandler(async (req, res) => {
  * Activate an employee
  */
 const activateEmployee = asyncHandler(async (req, res) => {
+  const target = await Employee.findById(req.params.id);
+  if (!target) return ApiResponse.notFound(res);
+  if (!await mayManage(req, target.userId)) return ApiResponse.forbidden(res);
   const employee = await Employee.findByIdAndUpdate(req.params.id, { isActive: true }, { new: true }).populate('userId', 'firstName lastName email');
   if (!employee) {
     return ApiResponse.notFound(res, 'Employee not found');
@@ -150,6 +165,9 @@ const activateEmployee = asyncHandler(async (req, res) => {
  * Deactivate an employee
  */
 const deactivateEmployee = asyncHandler(async (req, res) => {
+  const target = await Employee.findById(req.params.id);
+  if (!target) return ApiResponse.notFound(res);
+  if (!await mayManage(req, target.userId)) return ApiResponse.forbidden(res);
   const employee = await Employee.findByIdAndUpdate(req.params.id, { isActive: false }, { new: true }).populate('userId', 'firstName lastName email');
   if (!employee) {
     return ApiResponse.notFound(res, 'Employee not found');

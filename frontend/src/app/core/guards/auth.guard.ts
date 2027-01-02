@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
-import { selectIsAuthenticated } from '../../store/auth/auth.selectors';
+import { filter, map, take } from 'rxjs/operators';
+import { selectAuthState } from '../../store/auth/auth.selectors';
 
 @Injectable({
   providedIn: 'root'
@@ -17,16 +17,17 @@ export class AuthGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): Observable<boolean> | Promise<boolean> | boolean {
-    return this.store.select(selectIsAuthenticated).pipe(
+  ) {
+    return this.store.select(selectAuthState).pipe(
+      filter(auth => auth.initialized),
       take(1),
-      map(isAuthenticated => {
-        if (isAuthenticated) {
-          return true;
-        } else {
-          this.router.navigate(['/auth/login'], { queryParams: { returnUrl: state.url } });
-          return false;
+      map(auth => {
+        if (!auth.isAuthenticated) return this.router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
+        const { roles, permission } = route.data;
+        if ((roles && !roles.includes(auth.user?.role)) || (permission && !auth.permissions.includes(permission))) {
+          return this.router.parseUrl('/unauthorized');
         }
+        return true;
       })
     );
   }

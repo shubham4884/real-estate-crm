@@ -46,8 +46,6 @@ const getReadiness = (req, res) => {
       environment: process.env.NODE_ENV || 'development',
       database: {
         status: dbStatus,
-        host: mongoose.connection.host,
-        name: mongoose.connection.name,
       },
       requestId: req.id,
     },

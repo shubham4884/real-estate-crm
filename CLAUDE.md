@@ -24,7 +24,7 @@ Backend:
 - Follow layered architecture in Node.js.
 - Maintain proper separation of concerns.
 - Use reusable components, services, middleware and utility functions.
-- Follow ARCHITECTURE.md once finalized.
+- Use the implemented scope in ARCHITECTURE.md. Treat target sections as plans.
 - Do not introduce unnecessary architectural complexity.
 
 ## 4. Angular Development Rules
@@ -90,3 +90,21 @@ After each implementation phase, report:
 - Tests performed and results
 - Pending tasks
 - Known issues or blockers
+
+## 11. Global Styling Conventions (SCSS)
+- All global SCSS lives in `frontend/src/styles/` with only two partials:
+  - `_variables.scss` — shared colours, typography, spacing, border radius, shadows and design tokens as SCSS variables.
+  - `_common.scss` — reusable global styles: base reset, toast classes, utility classes and accessibility skip-link.
+- `styles.scss` is the main entry point. It imports `_variables.scss` and `_common.scss`, then exports every SCSS variable as a CSS custom property (`:root`) so existing component references to `var(--primary-color)` keep working.
+- Component-specific styling stays in each component's own `.component.scss` file; do not move component styles into global styles.
+- Reuse shared SCSS variables instead of repeating hardcoded design values.
+- Do not introduce new visual designs or duplicate Bootstrap/Angular Material functionality.
+- Preserve the existing application appearance and functionality when refactoring styles.
+
+## 12. Verification and scope
+
+- Read TASKS.md and the relevant REQUIREMENTS.md IDs, CRM-REVIEW.md and CRM-PHASE1-REVIEW.md before changing a gate. Retain Angular 19. Preserve appearance unless a design change is approved.
+- No public registration, production demo seed, real credentials in logs or destructive test setup against configured databases. Use only the guarded Jest or smoke harness. Leave password recovery disabled until approved.
+- Backend verification uses npm test -- --runInBand --coverage=false --silent and node scripts/phase1-smoke.js per README.md.
+- Frontend verification uses npx --no-install tsc --noEmit -p tsconfig.spec.json, npm test -- --watch=false --browsers=ChromeHeadless --progress=false and npm run build -- --configuration=production.
+- Record actual commands, counts, failures and outstanding decisions in TASKS.md. Separate implementation from verification and approval. Keep the Phase 5 backlog until its own acceptance tests pass.

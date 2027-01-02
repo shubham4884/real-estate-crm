@@ -1,29 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store } from '@ngrx/store';
 import { AppComponent } from './app.component';
+import { restoreSession } from './store/auth/auth.actions';
 
-describe('AppComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AppComponent],
-    }).compileComponents();
+it('starts session restoration and renders the CRM router outlet', () => {
+  const dispatch = jasmine.createSpy();
+  TestBed.configureTestingModule({
+    declarations: [AppComponent], imports: [RouterTestingModule],
+    providers: [{ provide: Store, useValue: { dispatch } }]
   });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it(`should have the 'frontend' title`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('frontend');
-  });
-
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
-  });
+  const fixture = TestBed.createComponent(AppComponent);
+  fixture.detectChanges();
+  expect(fixture.componentInstance.title).toBe('Real Estate CRM');
+  expect(dispatch).toHaveBeenCalledOnceWith(restoreSession());
+  expect(fixture.nativeElement.querySelector('router-outlet')).toBeTruthy();
 });

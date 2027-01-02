@@ -1,141 +1,67 @@
 /* Real Estate CRM - Global Styles & SCSS Tokens */
 
-/* CSS Custom Properties (SCSS Tokens) */
+@use './styles/variables' as *;
+@use './styles/common';
+
+// CSS Custom Properties (SCSS Tokens)
+// Retained as source of truth for component styles referencing var(--...)
 :root {
   /* Brand Colors */
-  --primary-color: #1976d2;
-  --primary-hover: #115293;
-  --primary-light: #e3f2fd;
+  --primary-color: #{$primary-color};
+  --primary-hover: #{$primary-hover};
+  --primary-light: #{$primary-light};
 
-  --accent-color: #f57c00;
-  --accent-hover: #e65100;
-  --accent-light: #fff3e0;
+  --accent-color: #{$accent-color};
+  --accent-hover: #{$accent-hover};
+  --accent-light: #{$accent-light};
 
-  --warn-color: #d32f2f;
-  --warn-light: #fbe9e7;
+  --warn-color: #{$warn-color};
+  --warn-light: #{$warn-light};
 
-  --success-color: #388e3c;
-  --success-light: #e8f5e9;
+  --success-color: #{$success-color};
+  --success-light: #{$success-light};
 
   /* Neutral Colors */
-  --bg-color: #f5f5f5;
-  --surface-color: #ffffff;
-  --text-primary: #212121;
-  --text-secondary: #616161;
-  --text-hint: #9e9e9e;
+  --bg-color: #{$bg-color};
+  --surface-color: #{$surface-color};
+  --text-primary: #{$text-primary};
+  --text-secondary: #{$text-secondary};
+  --text-hint: #{$text-hint};
 
-  --border-color: #e0e0e0;
-  --divider-color: #f0f0f0;
+  --border-color: #{$border-color};
+  --divider-color: #{$divider-color};
 
   /* Component Sizing */
-  --header-height: 64px;
-  --footer-height: 48px;
-  --sidebar-width: 260px;
-  --sidebar-collapsed-width: 72px;
-  --border-radius: 4px;
-  --transition-fast: 0.2s ease;
+  --header-height: #{$header-height};
+  --footer-height: #{$footer-height};
+  --sidebar-width: #{$sidebar-width};
+  --sidebar-collapsed-width: #{$sidebar-collapsed-width};
+  --border-radius: #{$border-radius};
+  --transition-fast: #{$transition-fast};
 
   /* Shadows */
-  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 8px rgba(0,0,0,0.1);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+  --shadow-lg: #{$shadow-lg};
 
   /* Typography */
-  --font-family: 'Roboto', 'Open Sans', 'Helvetica Neue', sans-serif;
-  --font-size-base: 0.875rem;
-  --line-height-base: 1.4375em;
+  --font-family: #{$font-family};
+  --font-size-base: #{$font-size-base};
+  --line-height-base: #{$line-height-base};
 
   /* Z-index */
-  --z-drawer: 1200;
-  --z-dialog: 1300;
-  --z-snackbar: 1400;
+  --z-drawer: #{$z-drawer};
+  --z-dialog: #{$z-dialog};
+  --z-snackbar: #{$z-snackbar};
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-color: #121212;
-    --surface-color: #1e1e1e;
-    --text-primary: #eeeeee;
-    --text-secondary: #b0b0b0;
-    --border-color: #333333;
-    --divider-color: #2a2a2a;
-  }
-}
-
-/* Reset & Base */
-html, body {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-family);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-base);
-  color: var(--text-primary);
-  background-color: var(--bg-color);
-  overflow-x: hidden;
-}
-
-a {
-  color: var(--primary-color);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-/* Material theme integration */
-html, body {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-}
-
-/* Toast classes */
-.toast-success {
-  background-color: var(--success-color);
-  color: white;
-}
-
-.toast-error {
-  background-color: var(--warn-color);
-  color: white;
-}
-
-.toast-warning {
-  background-color: var(--accent-color);
-  color: white;
-}
-
-.toast-info {
-  background-color: var(--primary-color);
-  color: white;
-}
-
-/* Utility Classes */
-.text-center { text-align: center; }
-.mt-4 { margin-top: 1rem; }
-.mb-4 { margin-bottom: 1rem; }
-.p-4 { padding: 1rem; }
-.d-flex { display: flex; }
-.align-center { align-items: center; }
-.justify-center { justify-content: center; }
-
-/* Skip link for accessibility */
-.skip-link {
-  position: absolute;
-  top: -40px;
-  left: 0;
-  background: var(--primary-color);
-  color: white;
-  padding: 8px;
-  z-index: 10000;
-  transition: top 0.3s;
-
-  &:focus {
-    top: 0;
+    --bg-color: #{$bg-color-dark};
+    --surface-color: #{$surface-color-dark};
+    --text-primary: #{$text-primary-dark};
+    --text-secondary: #{$text-secondary-dark};
+    --border-color: #{$border-color-dark};
+    --divider-color: #{$divider-color-dark};
   }
 }

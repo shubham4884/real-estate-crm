@@ -12,7 +12,6 @@ const validate = (req, res, next) => {
     const formattedErrors = errors.array().map((e) => ({
       field: e.path || e.param,
       message: e.msg,
-      value: e.value !== undefined ? e.value : undefined,
     }));
 
     return ApiResponse.unprocessableEntity(res, 'Validation failed', formattedErrors);

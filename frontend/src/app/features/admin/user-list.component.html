@@ -1,0 +1,80 @@
+<div class="admin-container">
+  <app-page-header title="User Administration" subtitle="Manage system users and their roles." [showBreadcrumb]="true">
+  </app-page-header>
+
+  <div class="toolbar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search by email</mat-label>
+      <input matInput placeholder="email@example.com" (input)="onSearch($event)">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Active Status</mat-label>
+      <mat-select (selectionChange)="applyFilter({ isActive: $event.value })">
+        <mat-option value="">All</mat-option>
+        <mat-option [value]="true">Active</mat-option>
+        <mat-option [value]="false">Inactive</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button *appPermission="'users:create'" mat-raised-button color="primary" (click)="openCreateDialog()" style="margin-left: 16px;">
+      <mat-icon>add</mat-icon>
+      Add User
+    </button>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+    </div>
+  } @else {
+    <table mat-table [dataSource]="users" class="user-table">
+      <ng-container matColumnDef="firstName">
+        <th mat-header-cell *matHeaderCellDef>First Name</th>
+        <td mat-cell *matCellDef="let row">{{ row.firstName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastName">
+        <th mat-header-cell *matHeaderCellDef>Last Name</th>
+        <td mat-cell *matCellDef="let row">{{ row.lastName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Role</th>
+        <td mat-cell *matCellDef="let row">{{ row.role?.name || row.role }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="isActive">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="status-pill" [class.active]="row.isActive">
+            {{ row.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let row" class="actions-cell">
+          <button *appPermission="'users:edit'" mat-icon-button (click)="openEditDialog(row)"><mat-icon>edit</mat-icon></button>
+          <button *appPermission="'users:edit'" mat-icon-button [disabled]="row.isActive && row.role?.name === 'super_admin'" (click)="toggleActive(row)" color="warn">
+            <mat-icon>{{ row.isActive ? 'person_off' : 'check_circle' }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    <div class="pagination-container">
+      <mat-paginator [length]="total" [pageSize]="limit" [pageIndex]="page - 1" (page)="changePage($event)">
+      </mat-paginator>
+    </div>
+  }
+</div>

@@ -1,3 +1,4 @@
+import { SharedModule } from '../../../shared/shared.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -11,7 +12,7 @@ describe('LoadingSpinnerComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        LoadingSpinnerComponent,
+        SharedModule,
         CommonModule,
         MatProgressSpinnerModule,
         NoopAnimationsModule

@@ -28,6 +28,7 @@ export const authReducer = createReducer(
     ...state,
     user: authResponse.user,
     isAuthenticated: true,
+    initialized: true,
     isLoading: false,
     error: null,
     permissions: authResponse.user.permissions || [],
@@ -35,7 +36,8 @@ export const authReducer = createReducer(
   })),
 
   on(loginFailure, (state, { error }) => ({
-    ...state,
+    ...initialAuthState,
+    initialized: true,
     isLoading: false,
     error,
     isAuthenticated: false,
@@ -47,23 +49,18 @@ export const authReducer = createReducer(
     isLoading: true,
   })),
 
-  on(logoutSuccess, () => initialAuthState),
-
-  on(logoutFailure, (state, { error }) => ({
-    ...state,
-    isLoading: false,
-    error,
-  })),
+  on(logoutSuccess, logoutFailure, () => ({ ...initialAuthState, initialized: true })),
 
   on(restoreSession, (state) => ({
     ...state,
     isLoading: true,
   })),
 
-  on(restoreSessionSuccess, (state, { user, permissions }) => ({
+  on(restoreSessionSuccess, loadUserSuccess, (state, { user, permissions }) => ({
     ...state,
     user,
     isAuthenticated: true,
+    initialized: true,
     isLoading: false,
     error: null,
     permissions,
@@ -74,23 +71,17 @@ export const authReducer = createReducer(
     ...state,
     user: null,
     isAuthenticated: false,
+    initialized: true,
     isLoading: false,
     error,
     permissions: [],
     roles: [],
   })),
 
-  on(loadUserSuccess, (state, { user, permissions }) => ({
-    ...state,
-    user,
-    isAuthenticated: true,
-    permissions,
-    roles: [user.role],
-  })),
-
   on(authError, (state, { error }) => ({
     ...state,
     error,
+    initialized: true,
     isLoading: false,
   })),
 

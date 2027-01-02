@@ -26,8 +26,8 @@ describe('ResetPasswordComponent', () => {
     toastService = jasmine.createSpyObj('ToastService', ['success', 'error']);
 
     await TestBed.configureTestingModule({
+      declarations: [ResetPasswordComponent],
       imports: [
-        ResetPasswordComponent,
         ReactiveFormsModule,
         MatCardModule,
         MatFormFieldModule,
@@ -77,7 +77,7 @@ describe('ResetPasswordComponent', () => {
   });
 
   it('should call authService.resetPassword and show toast on submit', () => {
-    authService.resetPassword.and.returnValue({ subscribe: (cb: any) => cb.next(null) });
+    authService.resetPassword.and.returnValue(of(undefined));
     component.resetForm.setValue({ password: 'NewPass123', confirmPassword: 'NewPass123' });
     component.onSubmit();
     expect(authService.resetPassword).toHaveBeenCalledWith('valid-token', 'NewPass123');

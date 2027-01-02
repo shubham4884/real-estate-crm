@@ -1,3 +1,4 @@
+import { LayoutsModule } from '../../layouts/layouts.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterOutlet } from '@angular/router';
@@ -14,7 +15,7 @@ describe('AuthLayoutComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        AuthLayoutComponent,
+        LayoutsModule,
         RouterOutlet,
         CommonModule,
         MatCardModule,

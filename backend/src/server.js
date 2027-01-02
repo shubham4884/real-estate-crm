@@ -29,14 +29,14 @@ const startServer = async () => {
       if (error.code === 'EADDRINUSE') {
         logger.error(`Port ${config.port} is already in use`);
       } else {
-        logger.error(`Server error: ${error.message}`);
+        logger.error('Server error');
       }
       process.exit(1);
     });
 
     return server;
   } catch (error) {
-    logger.error(`Failed to start server: ${error.message}`);
+    logger.error('Failed to start server');
     process.exit(1);
   }
 };
@@ -68,7 +68,7 @@ const shutdown = async (signal) => {
     logger.info('MongoDB connection closed');
     process.exit(0);
   } catch (error) {
-    logger.error(`Error during shutdown: ${error.message}`);
+    logger.error('Error during shutdown');
     process.exit(1);
   }
 };
@@ -79,13 +79,13 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 
 // Handle uncaught exceptions
 process.on('uncaughtException', (error) => {
-  logger.error(`Uncaught Exception: ${error.message}`, { stack: error.stack });
+  logger.error('Uncaught Exception');
   process.exit(1);
 });
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (reason, promise) => {
-  logger.error(`Unhandled Rejection at: ${promise}, reason: ${reason}`);
+  logger.error('Unhandled Rejection at');
   process.exit(1);
 });
 

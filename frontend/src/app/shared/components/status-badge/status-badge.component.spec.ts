@@ -1,3 +1,4 @@
+import { SharedModule } from '../../../shared/shared.module';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatChipsModule } from '@angular/material/chips';
@@ -11,7 +12,7 @@ describe('StatusBadgeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        StatusBadgeComponent,
+        SharedModule,
         CommonModule,
         MatChipsModule,
         NoopAnimationsModule
